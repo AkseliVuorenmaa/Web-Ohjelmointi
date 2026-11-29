@@ -1,34 +1,10 @@
-const searchInput = document.getElementById("search");
-const serviceCards = document.querySelectorAll(".service-card");
-const statusText = document.getElementById("status");
+let closedDates = [];
 
-if (searchInput) {
+const searchInput =
+    document.getElementById("search");
 
-    searchInput.addEventListener("input", () => {
-
-        const searchTerm = searchInput.value.toLowerCase();
-
-        let visibleCards = 0;
-
-        serviceCards.forEach(card => {
-
-            const text = card.textContent.toLowerCase();
-
-            if (text.includes(searchTerm)) {
-                card.style.display = "block";
-                visibleCards++;
-            } else {
-                card.style.display = "none";
-            }
-
-        });
-
-        statusText.textContent =
-            `${visibleCards} palvelua näkyvissä`;
-
-    });
-
-}
+const statusText =
+    document.getElementById("status");
 
 /* localStorage */
 
@@ -163,3 +139,283 @@ if (emailInput && emailError) {
     });
 
 }
+
+const dateInput = document.getElementById("date");
+
+if (dateInput) {
+
+    dateInput.addEventListener("input", () => {
+
+        if (!dateInput.value) {
+            return;
+        }
+
+        const selectedDate =
+            new Date(dateInput.value);
+
+        const day =
+            selectedDate.getDay();
+
+        if (
+            day === 0 ||
+            closedDates.includes(dateInput.value)
+        ) {
+
+            alert(
+                "Valittu päivä ei ole saatavilla huollolle."
+            );
+
+            dateInput.value = "";
+        }
+
+    });
+
+}
+
+async function loadCustomerInfo() {
+
+    const customerInfo =
+        document.getElementById("customerInfo");
+
+    const customerLoading =
+        document.getElementById("loadingCustomer");
+
+    if (!customerInfo) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            "https://vectorsigma.org/briefer/api/v1/customer?customer=4&lang=fi"
+        );
+
+        const data = await response.json();
+
+        /* E4: suljetut päivät API:sta */
+        closedDates = data.closed_dates;
+
+        customerInfo.innerHTML = `
+            <p><strong>Yhteyshenkilö:</strong> ${data.contact}</p>
+
+            <p><strong>Osoite:</strong> ${data.address}</p>
+
+            <p><strong>Aukioloajat:</strong></p>
+
+            <ul>
+                <li>
+                    ${data.hours[0].days}:
+                    ${data.hours[0].open} - ${data.hours[0].close}
+                </li>
+
+                <li>
+                    ${data.hours[1].days}:
+                    ${data.hours[1].note}
+                </li>
+            </ul>
+        `;
+
+        customerLoading.style.display = "none";
+
+    } catch (error) {
+
+        customerLoading.textContent =
+            "Asiakastietojen lataaminen epäonnistui.";
+
+    }
+
+}
+
+loadCustomerInfo();
+
+/* 4E API palvelut */
+
+const servicesContainer =
+    document.getElementById("servicesContainer");
+
+const loading =
+    document.getElementById("loading");
+
+const loadMoreButton =
+    document.getElementById("loadMore");
+
+let allItems = [];
+let visibleItems = 4;
+
+async function loadServices() {
+
+    if (!servicesContainer) {
+        return;
+    }
+
+    try {
+
+        loading.textContent =
+            "Ladataan palveluita...";
+
+        let response;
+        let attempts = 0;
+
+        while (attempts < 3) {
+
+            response = await fetch(
+                "https://vectorsigma.org/briefer/api/v1/items?customer=4&lang=fi"
+            );
+
+            if (response.status !== 429) {
+                break;
+            }
+
+            attempts++;
+
+            loading.textContent =
+                `Palvelin ruuhkautunut. Uusi yritys (${attempts}/3)...`;
+
+            await new Promise(resolve =>
+                setTimeout(resolve, 2000)
+            );
+        }
+
+        if (!response || response.status === 429) {
+
+            throw new Error(
+                "Liian monta pyyntöä palvelimelle."
+            );
+
+        }
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Palveluiden lataaminen epäonnistui."
+            );
+
+        }
+
+        const data = await response.json();
+
+        allItems = data.items || [];
+
+        if (allItems.length === 0) {
+
+            servicesContainer.innerHTML =
+                "<p>Palveluita ei löytynyt.</p>";
+
+            loading.style.display = "none";
+
+            return;
+        }
+
+        renderServices(allItems);
+
+        loading.style.display = "none";
+    
+
+    } catch (error) {
+
+        loading.textContent =
+            error.message;
+
+    }
+
+}
+
+function renderServices(items) {
+
+    servicesContainer.innerHTML = "";
+
+    const itemsToShow =
+        items.slice(0, visibleItems);
+
+    itemsToShow.forEach(item => {
+
+        const priceText =
+            item.price_from !== null
+                ? `${item.price_from} €`
+                : "Pyydä tarjous";
+
+        const durationText =
+            item.duration_h !== null
+                ? `${item.duration_h} h`
+                : "Sovitaan erikseen";
+
+        const includesText =
+            item.includes.join(", ");
+
+        servicesContainer.innerHTML += `
+
+            <section class="service-card">
+
+                <h3>${item.name}</h3>
+
+                <p>
+                    <strong>Hinta alkaen:</strong>
+                    ${priceText}
+                </p>
+
+                <p>
+                    <strong>Kesto:</strong>
+                    ${durationText}
+                </p>
+
+                <p>
+                    <strong>Sisältää:</strong>
+                    ${includesText}
+                </p>
+
+            </section>
+
+        `;
+    });
+
+    if (statusText) {
+        statusText.textContent =
+            `${itemsToShow.length} palvelua näkyvissä`;
+    }
+
+    if (visibleItems >= items.length) {
+        loadMoreButton.style.display = "none";
+    } else {
+        loadMoreButton.style.display = "inline-block";
+    }
+}
+
+if (loadMoreButton) {
+
+    loadMoreButton.addEventListener(
+        "click",
+        () => {
+
+            visibleItems += 4;
+
+            renderServices(allItems);
+
+        }
+    );
+}
+
+/* API-data haku */
+
+if (searchInput) {
+
+    searchInput.addEventListener(
+        "input",
+        () => {
+
+            const searchTerm =
+                searchInput.value.toLowerCase();
+
+            const filteredItems =
+                allItems.filter(item =>
+                    item.name
+                        .toLowerCase()
+                        .includes(searchTerm)
+                );
+
+            renderServices(filteredItems);
+
+        }
+    );
+}
+
+loadServices();

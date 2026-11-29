@@ -47,7 +47,7 @@
         </div>
 
 
-        <form>
+        <form novalidate>
 
             <label for="name">Nimi:</label><br>
 
@@ -55,12 +55,11 @@
                 type="text"
                 id="name"
                 name="name"
-                aria-describedby="nameHelp"
+                aria-describedby="nameError"
                 pattern="[A-Za-zÅÄÖåäö ]+"
-                title="Nimi saa sisältää vain kirjaimia ja välilyöntejä"
                 required>
 
-            <p id="nameHelp">
+            <p id="nameError">
                 Nimi saa sisältää vain kirjaimia ja välilyöntejä.
             </p>
 
@@ -70,12 +69,12 @@
                 type="text"
                 id="registration"
                 name="registration"
-                aria-describedby="regHelp"
+                aria-describedby="regError"
                 placeholder="ABC-123"
                 pattern="[A-Za-z]{3}-[0-9]{3}"
                 required>
 
-            <p id="regHelp">
+            <p id="regError">
                 Anna rekisterinumero muodossa ABC-123.
             </p>
 
@@ -92,11 +91,11 @@
                 type="email"
                 id="email"
                 name="email"
-                aria-describedby="emailHelp"
+                aria-describedby="emailError"
                 pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"
                 required>
 
-            <p id="emailHelp">
+            <p id="emailError">
                 Anna sähköpostiosoite muodossa nimi@posti.com.
             </p>
 

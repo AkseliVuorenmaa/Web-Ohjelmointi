@@ -250,7 +250,7 @@ select:focus {
     margin-bottom: 0;
 }
 
-/* Tumma tila */
+/* Dark mode */
 
 @media (prefers-color-scheme: dark) {
 
@@ -289,6 +289,11 @@ select:focus {
 
     h2,
     h3 {
+        color: #9dd3f7;
+    }
+
+    /* E2-korjaus */
+    .service-card h3 {
         color: #9dd3f7;
     }
 

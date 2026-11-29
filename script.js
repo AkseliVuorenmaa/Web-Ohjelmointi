@@ -91,3 +91,75 @@ if (form && successMessage) {
     });
 
 }
+
+const nameError =
+    document.getElementById("nameError");
+
+if (nameInput && nameError) {
+
+    nameInput.addEventListener("input", () => {
+
+        if (!nameInput.validity.valid) {
+
+            nameError.textContent =
+                "Nimi saa sisältää vain kirjaimia ja välilyöntejä.";
+
+        } else {
+
+            nameError.textContent = "";
+
+        }
+
+    });
+
+}
+
+const registrationInput =
+    document.getElementById("registration");
+
+const regError =
+    document.getElementById("regError");
+
+if (registrationInput && regError) {
+
+    registrationInput.addEventListener("input", () => {
+
+        if (!registrationInput.validity.valid) {
+
+            regError.textContent =
+                "Anna rekisterinumero muodossa ABC-123.";
+
+        } else {
+
+            regError.textContent = "";
+
+        }
+
+    });
+
+}
+
+const emailInput =
+    document.getElementById("email");
+
+const emailError =
+    document.getElementById("emailError");
+
+if (emailInput && emailError) {
+
+    emailInput.addEventListener("input", () => {
+
+        if (!emailInput.validity.valid) {
+
+            emailError.textContent =
+                "Anna sähköpostiosoite muodossa nimi@posti.com.";
+
+        } else {
+
+            emailError.textContent = "";
+
+        }
+
+    });
+
+}

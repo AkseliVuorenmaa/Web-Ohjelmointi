@@ -7,9 +7,9 @@ Selkeyttä varten lisätty sivulle dark mode, näkyvä fokus näppäimistöllä 
 Tummansininen (#234e70) # Sininen viestii luotettavuutta ja ammattilaisuutta.
 Vaaleanharmaa (#f5f7fa)
 Valkoinen
-Leipätekstin ja taustan kontrastisuhde on 7.3:1, mikä on parempi, kuin mitä verkkosisällön saavutettavuusohjeiden suositellun nimimimäärän. Tämä tekee sivusta selkeämmän ja parantaa luettavuutta.
+Leipätekstin ja taustan kontrastisuhde on 7.3:1, mikä on parempi, kuin mitä verkkosisällön saavutettavuusohjeiden suositellun vähimmäismäärän. Tämä tekee sivusta selkeämmän ja parantaa luettavuutta.
 ## Fontit
-Valitsin fontiksi Helvetica, koska se on selkeä, helppolukuinen ja yleinen sans-serif-fontti. Se toimii puhelimella, mutta myös tietokoneella erinomaisesti. Sivun tavoitteena oli olla ongelmaton, selkeä ja helppokäyttöinen. Nämä tavoitteet fontti täyttää helposti.
+Fonttiperheessä käytin Arial ja Helvetica, koska ne ovat selkeitä, helppolukuisia ja yleisiä sans-serif-fontteja. Ne toimivat puhelimella, mutta myös tietokoneella erinomaisesti. Sivun tavoitteena oli olla ongelmaton, selkeä ja helppokäyttöinen. Fontit saavuttavat nämä tavoitteet helposti.
 Otsikko valkoinen ja sininen tausta niin erottuu selvästi.
 Teksti mahdollisimman vähäinen, että asiakas ei turhaudu ylimääräiseen lukemiseen. Helppokäyttöisyys tärkeä
 ## Lähteet

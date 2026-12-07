@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<urlset xmlns="https://akselivuorenmaa.github.io/Web-Ohjelmointi/">
+
+  <url>
+    <loc>https://esimerkki.fi/index.html</loc>
+  </url>
+
+  <url>
+    <loc>https://esimerkki.fi/about.html</loc>
+  </url>
+
+  <url>
+    <loc>https://esimerkki.fi/listing.html</loc>
+  </url>
+
+  <url>
+    <loc>https://esimerkki.fi/contact.html</loc>
+  </url>
+
+</urlset>

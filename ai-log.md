@@ -20,4 +20,10 @@ Lopulta sain laatikon näyttämään paremmalta, mutta koko yhteystiedot sivun l
 
 E4
 
-Jatkoin copilotin käyttöä ja se kirjoitti låähes kaiken koodin.
+Jatkoin copilotin käyttöä ja se kirjoitti koodin ja minä sovittelin korjauksia väliin.
+
+E5
+
+Tälläkin kerralla hyödynsin copilotia koodin tekemiseen ja tarkistutin välillä koodini sen avulla virheiden varalta.
+Pyysin sitä tarkistamaan E5 tehtävän vaatimukset ja keksimään tapoja millä saavuttaa nämä tavoitteet. Se kirjoitti myös performance.md tiedoston tekstin, mutta muotoilin sen luettavaan muotoon.
+Copilot myös piirsi minulle pienen faviconin jokaista sivua varten. En tykännyt ensimmäisestä piirroksesta, joten pyysin sitä vaihtamaan värejä ja korostamaan tekstin reunuksella.

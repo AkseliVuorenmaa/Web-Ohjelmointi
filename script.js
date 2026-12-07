@@ -8,24 +8,6 @@ const statusText =
 
 /* localStorage */
 
-const nameInput = document.getElementById("name");
-
-if (nameInput) {
-
-    nameInput.value =
-        localStorage.getItem("customerName") || "";
-
-    nameInput.addEventListener("input", () => {
-
-        localStorage.setItem(
-            "customerName",
-            nameInput.value
-        );
-
-    });
-
-}
-
 const form = document.querySelector("form");
 
 if (form) {
@@ -57,16 +39,32 @@ if (form && successMessage) {
 
         event.preventDefault();
 
+        if (!emailInput.validity.valid) {
+
+            emailInput.setAttribute(
+                "aria-invalid",
+                "true"
+            );
+
+            emailError.textContent =
+                "Anna sähköpostiosoite muodossa nimi@posti.com.";
+
+            return;
+        }
+
         if (form.checkValidity()) {
 
             successMessage.textContent =
-                "Huoltopyyntö vastaanotettu.";
+                "Lomake valmis ja tiedot tarkistettu.";
 
         }
 
     });
 
 }
+
+const nameInput =
+    document.getElementById("name");
 
 const nameError =
     document.getElementById("nameError");
@@ -77,10 +75,19 @@ if (nameInput && nameError) {
 
         if (!nameInput.validity.valid) {
 
+            nameInput.setAttribute(
+            "aria-invalid",
+            "true"
+            );
+
             nameError.textContent =
-                "Nimi saa sisältää vain kirjaimia ja välilyöntejä.";
+            "Nimi saa sisältää vain kirjaimia ja välilyöntejä.";
 
         } else {
+
+            nameInput.removeAttribute(
+                "aria-invalid"
+            );
 
             nameError.textContent = "";
 
@@ -102,10 +109,19 @@ if (registrationInput && regError) {
 
         if (!registrationInput.validity.valid) {
 
+            registrationInput.setAttribute(
+                "aria-invalid",
+                "true"
+            );
+
             regError.textContent =
                 "Anna rekisterinumero muodossa ABC-123.";
 
         } else {
+
+            registrationInput.removeAttribute(
+                "aria-invalid"
+            );
 
             regError.textContent = "";
 
@@ -127,10 +143,19 @@ if (emailInput && emailError) {
 
         if (!emailInput.validity.valid) {
 
+            emailInput.setAttribute(
+                "aria-invalid",
+                "true"
+            );
+
             emailError.textContent =
                 "Anna sähköpostiosoite muodossa nimi@posti.com.";
 
         } else {
+
+            emailInput.removeAttribute(
+                "aria-invalid"
+            );
 
             emailError.textContent = "";
 
@@ -197,7 +222,6 @@ async function loadCustomerInfo() {
 
         customerInfo.innerHTML = `
             <p><strong>Yhteyshenkilö:</strong> ${data.contact}</p>
-
             <p><strong>Osoite:</strong> ${data.address}</p>
 
             <p><strong>Aukioloajat:</strong></p>
@@ -251,7 +275,7 @@ async function loadServices() {
     try {
 
         loading.textContent =
-            "Ladataan palveluita...";
+            `Palvelin ruuhkautunut. Uusi yritys (${attempts}/3)...`;
 
         let response;
         let attempts = 0;
@@ -271,8 +295,14 @@ async function loadServices() {
             loading.textContent =
                 `Palvelin ruuhkautunut. Uusi yritys (${attempts}/3)...`;
 
+        const retryAfter =
+            response.headers.get("Retry-After");
+
             await new Promise(resolve =>
-                setTimeout(resolve, 2000)
+                setTimeout(
+                    resolve,
+                    Number(retryAfter || 1) * 1000
+                )
             );
         }
 
@@ -292,9 +322,24 @@ async function loadServices() {
 
         }
 
-        const data = await response.json();
+        allItems = [];
 
-        allItems = data.items || [];
+        let nextUrl =
+            "https://vectorsigma.org/briefer/api/v1/items?customer=4&lang=fi";
+
+        while (nextUrl) {
+
+            const pageResponse =
+                await fetch(nextUrl);
+
+            const pageData =
+                await pageResponse.json();
+
+            allItems.push(...pageData.items);
+
+            nextUrl = pageData.next;
+
+        }
 
         if (allItems.length === 0) {
 
@@ -340,7 +385,9 @@ function renderServices(items) {
                 : "Sovitaan erikseen";
 
         const includesText =
-            item.includes.join(", ");
+            Array.isArray(item.includes)
+                ? item.includes.join(", ")
+                : "Ei tietoa";
 
         servicesContainer.innerHTML += `
 

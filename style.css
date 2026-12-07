@@ -147,7 +147,7 @@ form {
     border-radius: var(--border-radius);
 
     max-width: 700px;
-    margin: 0 auto;
+    margin: 2rem auto 0 auto;
 }
 
 input,
@@ -342,4 +342,14 @@ select:focus {
 
     background-color: white;
     color: black;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    * {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+
 }

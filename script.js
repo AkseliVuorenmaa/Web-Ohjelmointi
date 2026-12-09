@@ -275,7 +275,7 @@ async function loadServices() {
     try {
 
         loading.textContent =
-            `Palvelin ruuhkautunut. Uusi yritys (${attempts}/3)...`;
+            "Ladataan palveluita...";
 
         let response;
         let attempts = 0;
@@ -289,6 +289,8 @@ async function loadServices() {
             if (response.status !== 429) {
                 break;
             }
+
+            attempts++;
 
             attempts++;
 

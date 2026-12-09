@@ -254,6 +254,10 @@ select:focus {
 
 @media (prefers-color-scheme: dark) {
 
+    .news-item {
+        background-color: #4a4a4a !important;
+    }
+
     body {
         background-color: #3a3a3a;
         color: #ffffff;
@@ -283,7 +287,8 @@ select:focus {
     footer,
     ul,
     form,
-    .service-card {
+    .service-card,
+    .news-item {
         background-color: #4a4a4a;
     }
 
@@ -314,6 +319,7 @@ select:focus {
     .button:hover {
         background-color: #4a7da8;
     }
+
 
     [popover] {
         background-color: #4a4a4a;
@@ -352,4 +358,15 @@ select:focus {
         scroll-behavior: auto !important;
     }
 
+}
+
+.news-item {
+    background-color: var(--light-color);
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border-radius: var(--border-radius);
+}
+
+.news-item[data-read="true"] {
+    opacity: 0.8;
 }

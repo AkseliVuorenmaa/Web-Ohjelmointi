@@ -466,3 +466,99 @@ if (searchInput) {
 }
 
 loadServices();
+
+async function loadNews() {
+
+    const newsContainer =
+        document.getElementById("news");
+
+    const loadingNews =
+        document.getElementById("loadingNews");
+
+    if (!newsContainer) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            "https://vectorsigma.org/briefer/api/v1/news?customer=4&lang=fi"
+        );
+
+        if (!response.ok) {
+            throw new Error();
+        }
+
+        const data = await response.json();
+
+        loadingNews.style.display = "none";
+
+        data.items.slice(0, 3).forEach(item => {
+
+            const date =
+                new Date(item.date);
+
+            const formattedDate =
+                `${date.getDate()}.${date.getMonth() + 1}.${date.getFullYear()}`;
+
+            const isRead =
+                localStorage.getItem(item.id) === "true";
+
+            newsContainer.innerHTML += `
+
+                <article
+                    class="news-item"
+                    data-id="${item.id}"
+                    data-read="${isRead}">
+
+                    <h3>${item.title}</h3>
+
+                    <p>${formattedDate}</p>
+
+                    <p>${item.text}</p>
+
+                    <button
+                        onclick="markNewsAsRead('${item.id}')">
+
+                        Merkitse luetuksi
+
+                    </button>
+
+                </article>
+
+            `;
+        });
+
+
+    } catch {
+
+        loadingNews.textContent =
+            "Uutisia ei voitu ladata.";
+
+    }
+
+}
+
+
+function markNewsAsRead(id) {
+
+    localStorage.setItem(id, "true");
+
+    const article =
+        document.querySelector(
+            `[data-id="${id}"]`
+        );
+
+    if (article) {
+
+        article.setAttribute(
+            "data-read",
+            "true"
+        );
+
+    }
+
+}
+
+
+loadNews();

@@ -8,20 +8,142 @@ const statusText =
 
 /* localStorage */
 
+/* Huoltopyyntölomakkeen nimen tallennus */
+
+const savedNameInput = document.getElementById("name");
+
+if (savedNameInput) {
+
+    savedNameInput.value =
+        localStorage.getItem("customerName") || "";
+
+    savedNameInput.addEventListener("input", () => {
+
+        localStorage.setItem(
+            "customerName",
+            savedNameInput.value
+        );
+
+    });
+
+}
+
+/* Muiden lomaketietojen tallennus */
+
+const savedFields = [
+    "registration",
+    "phone",
+    "email",
+    "problem",
+    "date"
+];
+
+savedFields.forEach(id => {
+
+    const field = document.getElementById(id);
+
+    if (field) {
+
+        field.value =
+            localStorage.getItem(id) || "";
+
+        field.addEventListener("input", () => {
+
+            localStorage.setItem(
+                id,
+                field.value
+            );
+
+        });
+
+    }
+
+});
+
+/* Palveluhaun tallennus */
+
+if (searchInput) {
+
+    searchInput.value =
+        localStorage.getItem("serviceSearch") || "";
+
+    searchInput.addEventListener("input", () => {
+
+        localStorage.setItem(
+            "serviceSearch",
+            searchInput.value
+        );
+
+    });
+
+}
+
+/* Lomakkeen tarkistus ja fokus */
+
 const form = document.querySelector("form");
+
+const successMessage =
+    document.getElementById("successMessage");
 
 if (form) {
 
     form.addEventListener("submit", (event) => {
 
-        if (!form.checkValidity()) {
+        event.preventDefault();
 
-            event.preventDefault();
+        const fields =
+            form.querySelectorAll("input, textarea, select");
 
-            const firstInvalid =
-                form.querySelector(":invalid");
+        let firstInvalid = null;
+
+        fields.forEach(field => {
+
+            const errorId =
+                field.getAttribute("aria-describedby");
+
+            const errorElement =
+                errorId
+                    ? document.getElementById(errorId)
+                    : null;
+
+            if (!field.validity.valid) {
+
+                field.setAttribute("aria-invalid", "true");
+
+                if (!firstInvalid) {
+                    firstInvalid = field;
+                }
+
+                if (errorElement) {
+                    errorElement.textContent =
+                        field.validationMessage;
+                }
+
+            } else {
+
+                field.removeAttribute("aria-invalid");
+
+                if (errorElement) {
+                    errorElement.textContent = "";
+                }
+
+            }
+
+        });
+
+        if (firstInvalid) {
+
+            if (successMessage) {
+                successMessage.textContent = "";
+            }
 
             firstInvalid.focus();
+            return;
+        }
+
+        if (successMessage) {
+            successMessage.textContent =
+                "Lomake valmis ja tiedot tarkistettu.";
         }
 
     });
@@ -29,39 +151,6 @@ if (form) {
 }
 
 /* Onnistuiko huoltopyynnön lähetys */
-
-const successMessage =
-    document.getElementById("successMessage");
-
-if (form && successMessage) {
-
-    form.addEventListener("submit", (event) => {
-
-        event.preventDefault();
-
-        if (!emailInput.validity.valid) {
-
-            emailInput.setAttribute(
-                "aria-invalid",
-                "true"
-            );
-
-            emailError.textContent =
-                "Anna sähköpostiosoite muodossa nimi@posti.com.";
-
-            return;
-        }
-
-        if (form.checkValidity()) {
-
-            successMessage.textContent =
-                "Lomake valmis ja tiedot tarkistettu.";
-
-        }
-
-    });
-
-}
 
 const nameInput =
     document.getElementById("name");
@@ -266,6 +355,51 @@ const loadMoreButton =
 let allItems = [];
 let visibleItems = 4;
 
+/* E4: 429-virheen käsittely */
+
+async function fetchWithRetry(url) {
+
+    const maxAttempts = 3;
+
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+
+        const response = await fetch(url);
+
+        if (response.status !== 429) {
+            return response;
+        }
+
+        if (attempt === maxAttempts) {
+            throw new Error(
+                "Palvelin on ruuhkautunut. Yritä myöhemmin uudelleen."
+            );
+        }
+
+        const retryAfter =
+            response.headers.get("Retry-After");
+
+        const seconds = Number(retryAfter);
+
+        const waitTime =
+            retryAfter !== null &&
+            Number.isFinite(seconds) &&
+            seconds >= 0
+                ? seconds * 1000
+                : 2000;
+
+        if (loading) {
+            loading.textContent =
+                `Palvelin on ruuhkautunut. Odotetaan uutta yritystä (${attempt}/${maxAttempts}).`;
+        }
+
+        await new Promise(resolve =>
+            setTimeout(resolve, waitTime)
+        );
+
+    }
+
+}
+
 async function loadServices() {
 
     if (!servicesContainer) {
@@ -274,55 +408,8 @@ async function loadServices() {
 
     try {
 
-        loading.textContent =
-            "Ladataan palveluita...";
-
-        let response;
-        let attempts = 0;
-
-        while (attempts < 3) {
-
-            response = await fetch(
-                "https://vectorsigma.org/briefer/api/v1/items?customer=4&lang=fi"
-            );
-
-            if (response.status !== 429) {
-                break;
-            }
-
-            attempts++;
-
-            attempts++;
-
-            loading.textContent =
-                `Palvelin ruuhkautunut. Uusi yritys (${attempts}/3)...`;
-
-        const retryAfter =
-            response.headers.get("Retry-After");
-
-            await new Promise(resolve =>
-                setTimeout(
-                    resolve,
-                    Number(retryAfter || 1) * 1000
-                )
-            );
-        }
-
-        if (!response || response.status === 429) {
-
-            throw new Error(
-                "Liian monta pyyntöä palvelimelle."
-            );
-
-        }
-
-        if (!response.ok) {
-
-            throw new Error(
-                "Palveluiden lataaminen epäonnistui."
-            );
-
-        }
+        loading.style.display = "block";
+        loading.textContent = "Ladataan palveluita...";
 
         allItems = [];
 
@@ -331,15 +418,19 @@ async function loadServices() {
 
         while (nextUrl) {
 
-            const pageResponse =
-                await fetch(nextUrl);
+            const response = await fetchWithRetry(nextUrl);
 
-            const pageData =
-                await pageResponse.json();
+            if (!response.ok) {
+                throw new Error(
+                    "Palveluiden lataaminen epäonnistui."
+                );
+            }
 
-            allItems.push(...pageData.items);
+            const data = await response.json();
 
-            nextUrl = pageData.next;
+            allItems.push(...(data.items || []));
+
+            nextUrl = data.next || null;
 
         }
 
@@ -348,20 +439,43 @@ async function loadServices() {
             servicesContainer.innerHTML =
                 "<p>Palveluita ei löytynyt.</p>";
 
-            loading.style.display = "none";
+            if (statusText) {
+                statusText.textContent =
+                    "0 palvelua näkyvissä";
+            }
 
+            if (loadMoreButton) {
+                loadMoreButton.style.display = "none";
+            }
+
+            loading.style.display = "none";
             return;
         }
 
-        renderServices(allItems);
+        if (searchInput && searchInput.value) {
+
+            const searchTerm =
+                searchInput.value.toLowerCase();
+
+            const filteredItems =
+                allItems.filter(item =>
+                    item.name.toLowerCase().includes(searchTerm)
+                );
+
+            renderServices(filteredItems);
+
+        } else {
+
+            renderServices(allItems);
+
+        }
 
         loading.style.display = "none";
-    
 
     } catch (error) {
 
-        loading.textContent =
-            error.message;
+        loading.style.display = "block";
+        loading.textContent = error.message;
 
     }
 
@@ -437,7 +551,15 @@ if (loadMoreButton) {
 
             visibleItems += 4;
 
-            renderServices(allItems);
+            const searchTerm =
+                searchInput ? searchInput.value.toLowerCase() : "";
+
+            const filteredItems =
+                allItems.filter(item =>
+                    item.name.toLowerCase().includes(searchTerm)
+                );
+
+            renderServices(filteredItems);
 
         }
     );
@@ -466,6 +588,8 @@ if (searchInput) {
         }
     );
 }
+
+
 
 loadServices();
 

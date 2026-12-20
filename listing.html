@@ -5,7 +5,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Palvelut - Autokorjaamo Hakola</title>
+    <title>Palvelut ja hinnat - Autokorjaamo Hakola</title>
+
+    <meta name="description"
+      content="Tutustu Autokorjaamo Hakolan huolto- ja korjauspalveluihin sekä hintoihin. Palvelemme henkilöautoja, pakettiautoja ja maatalousajoneuvoja.">
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="stylesheet" href="style.css">
 
@@ -50,9 +53,30 @@
             Kaikki palvelut näkyvissä
         </p>
 
-        <p id="loading">
-            Ladataan palveluita...
-        </p>
+        <p id="loading"></p>
+
+        <noscript>
+            <h3>Palvelumme</h3>
+
+            <p>
+                JavaScript ei ole käytössä.
+                Voit silti tutustua palveluihimme.
+            </p>
+
+            <ul>
+                <li>Autohuollot</li>
+                <li>Jarrutyöt</li>
+                <li>Rengastyöt</li>
+                <li>Katsastukseen valmistelu</li>
+                <li>Yleiset korjaukset</li>
+            </ul>
+
+            <p>
+                <a class="button" href="contact.html">
+                    Siirry huoltopyyntöön
+                </a>
+            </p>
+        </noscript>
 
         <div id="servicesContainer"></div>
 

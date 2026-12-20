@@ -30,7 +30,7 @@
         <a href="index.html">Etusivu</a>
         <a href="about.html">Meistä</a>
         <a href="listing.html">Palvelut</a>
-        <a href="contact.html">Huoltopyyntö</a>
+        <a href="contact.html" aria-current="page">Huoltopyyntö</a>
     </nav>
 
     <main>
@@ -90,8 +90,18 @@
 
             <p>
                 <label for="phone">Puhelinnumero:</label><br>
-                <input type="tel" id="phone" name="phone"
-                placeholder="0401234567" required>
+
+                <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    placeholder="0401234567"
+                    pattern="[0-9]+"
+                    title="Puhelinnumero saa sisältää vain numeroita"
+                    aria-describedby="phoneError"
+                    required>
+
+                <span id="phoneError"></span>
             </p>
 
 

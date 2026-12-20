@@ -115,8 +115,21 @@ if (form) {
                 }
 
                 if (errorElement) {
-                    errorElement.textContent =
-                        field.validationMessage;
+
+                    if (field.id === "phone") {
+
+                        errorElement.textContent =
+                            field.validity.valueMissing
+                                ? "Puhelinnumero on pakollinen kenttä."
+                                : "Anna puhelinnumero käyttäen vain numeroita, esimerkiksi 0401234567.";
+
+                    } else {
+
+                        errorElement.textContent =
+                            field.validationMessage;
+
+                    }
+
                 }
 
             } else {

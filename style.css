@@ -69,6 +69,13 @@ nav a:hover {
     background-color: var(--primary-hover);
 }
 
+/* Aktiivisen sivun korostus */
+
+nav a[aria-current="page"] {
+    outline: 3px solid orange;
+    outline-offset: 2px;
+}
+
 /* Sisältö */
 
 main {
@@ -179,6 +186,30 @@ button {
 
 button:hover {
     background-color: var(--primary-hover);
+}
+
+/* Lomakkeen virheelliset kentät */
+
+input[aria-invalid="true"],
+textarea[aria-invalid="true"],
+select[aria-invalid="true"] {
+    border: 2px solid #c62828;
+    background-color: #fff5f5;
+}
+
+/* Virheilmoitusten ulkoasu */
+
+#nameError,
+#regError,
+#emailError,
+#phoneError {
+    color: #b71c1c;
+    font-weight: bold;
+    font-size: 0.9rem;
+
+    margin-top: -0.8rem;
+    margin-bottom: 1.5rem;
+
 }
 
 /* Näppäimistöfokus */
@@ -326,6 +357,22 @@ select:focus {
         color: white;
     }
 
+    /* Virheelliset kentät tummassa tilassa */
+
+    input[aria-invalid="true"],
+    textarea[aria-invalid="true"],
+    select[aria-invalid="true"] {
+        border: 2px solid #ff7777;
+        background-color: #503535;
+        color: white;
+    }
+
+    #nameError,
+    #regError,
+    #emailError,
+    #phoneError {
+        color: #ff9999;
+    }
 }
 
 .info-wrapper {
